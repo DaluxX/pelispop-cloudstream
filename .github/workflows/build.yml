@@ -48,6 +48,7 @@ jobs:
           mkdir -p publish
           cp PelisPop/build/*.cs3 publish/
           cp build/plugins.json publish/plugins.json
+          cp repo.json publish/repo.json
           ls -la publish
 
       - name: Publish to builds branch

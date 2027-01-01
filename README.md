@@ -6,10 +6,10 @@ Repositorio no oficial de extensiones para [Cloudstream](https://github.com/recl
 
 1. Abre Cloudstream.
 2. Ve a **Ajustes → Extensiones → Añadir repositorio**.
-3. Pega esta URL:
+3. Pega esta URL (es el manifiesto del repositorio, no `plugins.json`):
 
    ```text
-   https://raw.githubusercontent.com/DaluxX/pelispop-cloudstream/builds/plugins.json
+   https://raw.githubusercontent.com/DaluxX/pelispop-cloudstream/builds/repo.json
    ```
 
 4. Guarda, abre el repositorio **PelisPop** e instala la extensión.
