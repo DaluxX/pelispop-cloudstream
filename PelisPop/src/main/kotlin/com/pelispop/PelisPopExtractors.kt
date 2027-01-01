@@ -1,11 +1,11 @@
 package com.pelispop
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.lagradost.cloudstream3.SubtitleFile
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
-import com.lagradost.cloudstream3.utils.M3u8Helper
 import com.lagradost.cloudstream3.utils.Qualities
 import com.lagradost.cloudstream3.utils.loadExtractor
 import com.lagradost.cloudstream3.utils.newExtractorLink
@@ -71,53 +71,39 @@ object PelisPopExtractors {
         val stream = MAPPER.readTree(json).path("stream")
         if (stream.isMissingNode || stream.isNull) return false
 
-        var emitted = false
+        val (key, streamUrl) = chooseTrackingSource(stream) ?: return false
+        val isHls = key == "hls" || key.startsWith("tiktok") || streamUrl.contains(".m3u8", ignoreCase = true)
 
-        val hls = stream.path("hls").asText("").trim()
-        if (hls.isNotEmpty()) {
-            val generated = runCatching {
-                M3u8Helper.generateM3u8(
-                    source = source,
-                    streamUrl = hls,
-                    referer = server.url,
-                    headers = mapOf("Referer" to server.url),
-                    name = source
-                )
-            }.getOrNull()
-            if (!generated.isNullOrEmpty()) {
-                generated.forEach { link ->
-                    callback(link)
-                    emitted = true
-                }
-            } else {
-                callback(
-                    newExtractorLink(source, source, hls, ExtractorLinkType.M3U8) {
-                        this.referer = server.url
-                        this.quality = Qualities.Unknown.value
-                    }
-                )
-                emitted = true
+        // The master playlists of VidHigh / FileSunny carry the audio as a separate rendition
+        // (#EXT-X-MEDIA:TYPE=AUDIO, ... URI="...a1.txt"). Splitting the master into per-quality
+        // links (what M3u8Helper.generateM3u8 does) drops that audio group and the video plays
+        // silent. Emitting the master URL itself lets ExoPlayer load video and audio together.
+        callback(
+            newExtractorLink(
+                source,
+                source,
+                streamUrl,
+                if (isHls) ExtractorLinkType.M3U8 else ExtractorLinkType.VIDEO
+            ) {
+                this.referer = server.url
+                this.quality = Qualities.Unknown.value
+                this.headers = mapOf("Referer" to server.url)
             }
-        }
+        )
+        return true
+    }
 
-        // Older renders of the player may expose alternative sources.
-        for (key in listOf("tiktok", "tiktok_alt", "direct")) {
+    /**
+     * Picks the stream URL from the decrypted `stream` object of the tracking response.
+     * `hls` and the FileSunny mirrors (`tiktok`, `tiktok_alt`) are HLS master playlists that
+     * include the audio rendition; they must be handed to the player as-is, never split.
+     */
+    internal fun chooseTrackingSource(stream: JsonNode): Pair<String, String>? {
+        for (key in listOf("hls", "tiktok", "tiktok_alt", "direct")) {
             val url = stream.path(key).asText("").trim()
-            if (url.isEmpty()) continue
-            val type = if (key.startsWith("tiktok") || url.contains(".m3u8")) {
-                ExtractorLinkType.M3U8
-            } else {
-                ExtractorLinkType.VIDEO
-            }
-            callback(
-                newExtractorLink(source, source, url, type) {
-                    this.referer = server.url
-                    this.quality = Qualities.Unknown.value
-                }
-            )
-            emitted = true
+            if (url.isNotEmpty()) return key to url
         }
-        return emitted
+        return null
     }
 
     /** DoodStream mirror: fetch the embed page and resolve the CDN URL through /pass_md5. */

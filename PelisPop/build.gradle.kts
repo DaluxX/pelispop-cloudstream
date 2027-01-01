@@ -1,6 +1,6 @@
 // Increase this integer every time you publish an update so Cloudstream
 // detects the new version of the plugin.
-version = 1
+version = 2
 
 cloudstream {
     description = "Series, anime y doramas en español latino desde PelisPop"

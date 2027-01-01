@@ -147,6 +147,28 @@ class ParsersTest {
     }
 
     @Test
+    fun trackingSourcePrefersTheFullMasterPlaylist() {
+        val mapper = ObjectMapper()
+        val fileSunny = mapper.readTree(
+            """{"tiktok":"https://filesunny-play.com/e/1/play-tt/master.txt","tiktok_alt":"https://filesunny-play.com/api/pl/1/master.txt","hls":"https://cdn.example/play/master.txt","direct":"https://cdn.example/file.mp4"}"""
+        )
+        assertEquals(
+            "hls" to "https://cdn.example/play/master.txt",
+            PelisPopExtractors.chooseTrackingSource(fileSunny)
+        )
+        val vidHigh = mapper.readTree("""{"hls":"https://cdn.example/play/master.txt"}""")
+        assertEquals("hls" to "https://cdn.example/play/master.txt", PelisPopExtractors.chooseTrackingSource(vidHigh))
+        val mirrorOnly = mapper.readTree("""{"tiktok":"https://filesunny-play.com/e/1/play-tt/master.txt"}""")
+        assertEquals(
+            "tiktok" to "https://filesunny-play.com/e/1/play-tt/master.txt",
+            PelisPopExtractors.chooseTrackingSource(mirrorOnly)
+        )
+        val directOnly = mapper.readTree("""{"direct":"https://cdn.example/video.mp4"}""")
+        assertEquals("direct" to "https://cdn.example/video.mp4", PelisPopExtractors.chooseTrackingSource(directOnly))
+        assertNull(PelisPopExtractors.chooseTrackingSource(mapper.readTree("{}")))
+    }
+
+    @Test
     fun serverClassification() {
         fun server(name: String, url: String) = EmbedServer(name, "LAT", "Latino", url)
 
