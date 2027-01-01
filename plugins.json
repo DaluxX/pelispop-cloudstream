@@ -1,0 +1,23 @@
+[
+    {
+        "iconUrl": "https://pelispop.mov/themes/torofilm/img/faviconf.png",
+        "fileHash": "sha256-73e8172fa42384d487063686a48716dd09051d26116c7eb3a6eb3ee6407f52ff",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/DaluxX/pelispop-cloudstream",
+        "fileSize": 45004,
+        "status": 1,
+        "language": "es",
+        "authors": [
+            "PelisPop Extension"
+        ],
+        "tvTypes": [
+            "TvSeries",
+            "Anime"
+        ],
+        "version": 2,
+        "internalName": "PelisPop",
+        "description": "Series, anime y doramas en espa\u00f1ol latino desde PelisPop",
+        "url": "https://raw.githubusercontent.com/DaluxX/pelispop-cloudstream/builds/PelisPop.cs3",
+        "name": "PelisPop"
+    }
+]

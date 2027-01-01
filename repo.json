@@ -1,0 +1,9 @@
+{
+    "name": "PelisPop",
+    "description": "Series, anime y doramas en español latino desde PelisPop",
+    "iconUrl": "https://pelispop.mov/themes/torofilm/img/faviconf.png",
+    "manifestVersion": 1,
+    "pluginLists": [
+        "https://raw.githubusercontent.com/DaluxX/pelispop-cloudstream/builds/plugins.json"
+    ]
+}
